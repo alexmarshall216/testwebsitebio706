@@ -47,5 +47,19 @@
     "title": "About Me",
     "section": "",
     "text": "Doing battle with R\nMaking people vote\nTripping a lot while running"
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "Eat Ice Cream ## Project 2 Infiltrate Supply Lines ## Project 3 Conquer the Industry ## Project 4 Eat Ice Cream for Free"
+  },
+  {
+    "objectID": "projects.html#project-1",
+    "href": "projects.html#project-1",
+    "title": "Projects",
+    "section": "",
+    "text": "Eat Ice Cream ## Project 2 Infiltrate Supply Lines ## Project 3 Conquer the Industry ## Project 4 Eat Ice Cream for Free"
   }
 ]
