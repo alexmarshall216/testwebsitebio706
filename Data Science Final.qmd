@@ -1,0 +1,518 @@
+---
+title: "BIOL 706 Final Project"
+author: "Alex Marshall"
+format: pdf
+execute:
+  warning: false
+  message: false
+  echo: false
+editor: visual
+bibliography: references.bib
+csl: apa-annotated-bibliography.csl
+---
+
+### Introduction
+
+Climate change threatens to act as a major disruptor for coastal marine ecosystems, altering what species are present and what ecological niches are filled [@harley_impacts_2006]. For many of these ecosystems, climate change is another stressor on a system overwhelmed by pollution, invasive species introductions, exploitation, and habitat destruction [@suchanek_temperate_1994]. Beyond the broad implications of the term, climate change alters coastal marine ecosystems through specific mechanisms. Higher inputs of carbon dioxide lead to ocean acidification, which in turn impacts the physiological structures of some organisms [@doney_impacts_2020], and lowers community diversity [@hall-spencer_volcanic_2008]. An increase in temperatures has the potential to push species already near the upper threshold of their heat tolerance beyond that threshold [@madeira_thermal_2012], resulting in range shifts and the loss of species from affected communities [@perry_climate_2005]. Furthermore, a decline in oxygen concentration, already happening in coastal areas from nutrient overload, has been worsened by warming temperatures, which affect oxygen solubility [@breitburg_declining_2018]. Ocean circulation, which impacts everything from weather to organism dispersal to nutrient distribution, has also been shifted by warming [@van_gennip_going_2017]. Warming also adds more thermal energy to the ocean system, resulting in stronger wind and bigger waves [@casas-prat_wind-wave_2024] that could harm coastal systems. Finally, extreme weather events made more frequent by climate change, such as heavy precipitation [@piccolo_effects_2021] or heat waves [@wernberg_extreme_2013], affect marine ecosystems and their biodiversity.
+
+The rocky intertidal zone, a marine environment at the threshold of the terrestrial world, has not avoided the deleterious impacts of climate change. Organisms in this zone are adapted to extreme variation, as the incoming tide brings pounding waves and saltwater submersion, while the falling tide leaves them exposed to sun and waves [@noauthor_life_nodate]. This remarkable organism has meant that, after extreme weather events linked to climate change, such as major storms or spikes in heat, communities have quickly recovered to their prior abundance and composition [@mieszkowska_impacts_2021]. While this might suggest a degree of climate adaptability for the species of the rocky intertidal, long term data have shown that species are gradually shifting towards the poles, largely in response to rising temperatures, resulting in substantial community changes [@mieszkowska_intertidal_2021]. In addition to temperature-driven change, the rise in sea levels caused by climate change will likely diminish habitat availability in the rocky intertidal [@kaplanis_future_2020], especially in areas where human development already encroaches at the other end. This ecosystem gradates into smaller zones based on environmental conditions, forming bands along the shoreline based on proximity to water which often vary by species [@kaplanis_vertical_2024]. Climate effects will likely impact these smaller zones and their respective species differently, both by changing their placement as the sea level rises and by altering their environmental parameters. These impacts also vary by site [@helmuth_living_2006], so a complete picture of climate impact on the rocky intertidal cannot be formed without comprehensive, geographically diverse study.
+
+Appledore Island, found seven miles from the coast of Maine as part of the Isles of Shoals, includes rocky intertidal habitat as part of its shoreline [@ellis_predation_2005]. Since 1985, the Shoals Marine Laboratory, located on Appledore Island, has tracked species composition, abundance, and size in the rocky intertidal [@shoals_marine_lab_long-term_2018], providing the kind of long-term dataset necessary to evaluate community composition changes which could presumably be linked to climate change. The rocky intertidal zone is a common shoreline feature throughout the New England and Mid-Atlantic coast [@noauthor_usgs_nodate]. As such, an understanding both of climate effects on the rocky intertidal and on the coastal ecosystems of this region can be developed from the Shoals intertidal dataset. To explore the effects of climate change on rocky intertidal communities, I compared 32 years of maximum seaweed size and invertebrate size class distribution data from the Shoals dataset with annual temperature and sea level rise measurements for the area. I hypothesized that an increase in annual temperature would correspond with a decrease in maximum seaweed size and a shift invertebrate size class distribution towards smaller individuals. I further hypothesized that an increase in mean sea level would have the same result.
+
+### Methods
+
+```{r}
+setwd("C:/Users/alexm/Downloads/RStudio/MERM/BIOL_806_01")
+invert_count <- read.csv("sizes_data.csv")
+sea_level <- read.csv("MGS_Sea_Level_Rise_Ticker.csv")
+seaweed <- read.csv("fucus_asco_max_size.csv")
+temp <- read.csv("Average_Temp_Per_Year.csv")
+```
+
+```{r}
+library(tidyverse)
+#install.packages("patchwork")
+library(patchwork)
+library(stringr)
+```
+
+```{r}
+#Tidying
+
+library(formatR)
+
+knitr::opts_chunk$set(echo = FALSE,tidy.opts=list(width.cutoff=30), tidy=TRUE)
+```
+
+The main dataset that I used for this project, “Long-term Rocky Intertidal Monitoring on Appledore Island, Maine, 1982-2017” came from the Shoals Marine Laboratory data repository [@shoals_marine_lab_long-term_2018]. This provided the biological data—maximum seaweed size and invertebrate size class—with the first complete data coming from 1985. I used the MGS Sea Level Rise Tracker for the annual change in sea level data, which was measured relative to the mean sea level in 2000 [@noauthor_mgs_2026]. These data were collected in Portland, Maine [@noauthor_mgs_2026], roughly 50 miles from Appledore, which was the closest tidal gauge station with complete data. Finally, for mean temperature data, I used National Buoy Data from NOAA, taking the average air temperature for each year from 1985 to 2017 from Station IOSN3 at the Isles of Shoals [@noauthor_ndbc_nodate].
+
+All data processing was performed in R 4.6.1 [@noauthor_r_2026]. To begin, I used the library() function to load tidyverse [@wickham_welcome_2019], which contains many helpful data processing functions, stringr [@wickham_welcome_2019], which helps with captions, and patchwork [@wickham_stringr_2009], which helped combine graphs. I then used the read.csv() function to load in each of my datasets. To start with the size class data, I used the as.numeric() function to convert count data to numeric, dropped all NA values, and created a new dataset with the group_by() function including only the year, organism, size class, and count, which was summed for each category. Next, for each of the four species, I filtered by species into separate datasets using filter(), used the mutate() function to add a new column representing the percent of the total count a size class represented in a given year, and then used ggplot() to graph these percents over time. I used the patchwork package to combine the graphs for each species into one figure, and used the stringr package to prevent the caption from running long with the str_wrap() function. A similar process was undertaken for the seaweed species, with the exception that they were grouped by year, since they had already been separated by species.
+
+To compare maximum seaweed length with environmental variables, the left_join() function was used to combine, for example, the Fucus and sea level change datasets by year. This produced a joined dataset that could be graphed to compare all of the variables I sought to examine. The same procedure was used with the invertebrate datasets, with the exception that the datasets were first filtered to only include the percent of the smallest size class, since this was the proxy variable for change in size in the population. Finally, correlation tests and linear regression analyses were run on these models to assess the relationship between variables, and the extent to which each dependent variable could be explained by each independent variable.
+
+### Results
+
+Measurements of both seaweed and invertebrates showed variation across all species over time. Looking at the percent composition of size classes separately (Fig. 1) and together (Fig. 2) indicate change from year to year for all four species: N. lapillus, M. modiolus, S. balanoides, and M. edulis. Similarly, both Fucus spp. and A. nodosum changed from year to year in the mean of the longest individuals sampled per year, even discounting the notable spike in 2010 A. nodosum (Fig. 3). Just as the dependent variables changed, so too did the environmental factors vary from year to year. Average annual temperature at the Isles of Shoals (Fig. 4) demonstrated some moderate variation over time, while sea level change relative to the year 2000 (Fig. 5) showed a marked positive trend in the 21st century, with most years showing sea level rise rather than fall. 
+
+The variation in dependent and independent variables did not, however, in any case seem to be related. Both A. nodosum and Fucus demonstrated a weak, non-significant relationship with temperature (p=0.123 r=0.331; p=0.2032 r=0.248, Fig 6), and linear regression did not indicate that much of the variance could be explained by temperature (r^2 =0.109; r^2 =0.062). While A. nodosum length did have a moderately strong, significant relationship with sea level change (p=0.015 r=0.500, Fig 7), and regression indicated that a reasonable amount of the variation (r^2 = 0.250) could be explained by sea level change, this may have resulted from the outlier 2010 data, rather than reflecting an actual relationship. At the same time, Fucus length had a weak, non-significant relationship with sea level change (p=0.538 r=0.121, Fig 7) and a low regression value (r^2 =0.015). Size class distribution also demonstrated no significant relationships with either environmental variable. N. lapillus (p=0.107 r=0.381, Fig 8), M. modiolus (p=0.661 r=0.084, Fig 8), S. balanoides (p=0.535 r=0.114, Fig 8), and M. edulis (p=0.184 r=0.241, Fig 8) all had weak, non-significant relationships with temperature, as well as a low amount of variation explained by temperature (r^2 =0.145; 0.007; 0.013; 0.058). Finally, sea level change had a weak, non-significant relationship with size class in N. lapillus (p=0.504 r=0.163, Fig 9), M. modiolus (p=0.847 r=-0.037, Fig 9), S. balanoides (p=0.471 r=0.132, Fig 9), and M. edulis (p=0.796 r=0.048, Fig 9) and explained little of the variation in distribution (r^2 =0.026; 0.001; 0.017; 0.002).
+
+#### Invertebrates
+
+```{r}
+#Invertebrate Size Class
+invert_count$Count <- as.numeric(invert_count$Count)
+
+invert_sum <- invert_count %>%
+  drop_na(Count) %>%
+  group_by(Year, Organism, Size_class) %>%
+  summarise(count = sum(Count))
+
+#Nucella
+invert_nucella <- invert_sum %>%
+  filter(Organism == "Nucella lapillus")
+
+invert_nucella <- invert_nucella %>% 
+  mutate(percent = (count / sum(count, na.rm = TRUE)) * 100) %>%
+  mutate(Size_class = fct_recode(Size_class, "11-20" = "20-Nov")) %>%
+  mutate(Size_class = fct_relevel(Size_class, ">20", "11-20", "0-10"))
+
+g1 <- ggplot(data = invert_nucella, mapping = aes(x = Year, y = percent, fill = Size_class)) +
+  geom_col() +
+  theme_bw() +
+  labs(fill = "Size Class") +
+  ylab("% Composition")
+
+p1 <- ggplot(data = invert_nucella, mapping = aes(x = Year, y = percent)) +
+  geom_line() +
+  facet_wrap("Size_class") + 
+  facet_wrap(~ factor(Size_class, levels = c("0-10", "11-20", ">20"))) +
+  theme_bw() +
+  ylab("% Composition")
+
+#Modiolus
+invert_modiolus <- invert_sum %>%
+  filter(Organism == "Modiolus modiolus")
+
+invert_modiolus <- invert_modiolus %>% 
+  mutate(percent = (count / sum(count, na.rm = TRUE)) * 100) %>%
+  mutate(Size_class = fct_recode(Size_class, "11-20" = "20-Nov", "6-10" = "10-Jun")) %>%
+  mutate(Size_class = fct_relevel(Size_class, ">30", "21-30", "11-20", "6-10", "0-5"))
+
+g2 <- ggplot(data = invert_modiolus, mapping = aes(x = Year, y = percent, fill = Size_class)) +
+  geom_col() +
+  theme_bw() +
+  labs(fill = "Size Class") +
+  ylab("% Composition")
+  
+p2 <- ggplot(data = invert_modiolus, mapping = aes(x = Year, y = percent)) +
+  geom_line() +
+  facet_wrap("Size_class") + 
+  facet_wrap(~ factor(Size_class, levels = c("0-5", "6-10", "11-20", "21-30", ">30"))) +
+  theme_bw() +
+  ylab("% Composition")
+
+#Semibalanus
+invert_semibalanus <- invert_sum %>%
+  filter(Organism == "Semibalanus balanoides") 
+
+invert_semibalanus <- invert_semibalanus %>% 
+  mutate(percent = (count / sum(count, na.rm = TRUE)) * 100) %>%
+  mutate(Size_class = fct_recode(Size_class, "3-5" = "5-Mar")) %>%
+  mutate(Size_class = fct_relevel(Size_class, ">5", "3-5", "0-2"))
+
+g3 <- ggplot(data = invert_semibalanus, mapping = aes(x = Year, y = percent, fill = Size_class)) +
+  geom_col() +
+  theme_bw() +
+  labs(fill = "Size Class") +
+  ylab("% Composition")
+
+p3 <- ggplot(data = invert_semibalanus, mapping = aes(x = Year, y = percent)) +
+  geom_line() +
+  facet_wrap("Size_class") + 
+  facet_wrap(~ factor(Size_class, levels = c("0-2", "3-5", ">5"))) +
+  theme_bw() +
+  ylab("% Composition")
+
+#Mytilus
+invert_mytilus <- invert_sum %>%
+  filter(Organism == "Mytilus edulis")
+
+invert_mytilus <- invert_mytilus %>% 
+  mutate(percent = (count / sum(count, na.rm = TRUE)) * 100) %>%
+  mutate(Size_class = fct_recode(Size_class, "11-20" = "20-Nov", "6-10" = "10-Jun")) %>%
+  mutate(Size_class = fct_relevel(Size_class, ">30", "21-30", "11-20", "6-10", "0-5"))
+
+g4 <- ggplot(data = invert_mytilus, mapping = aes(x = Year, y = percent, fill = Size_class)) +
+  geom_col() +
+  theme_bw() +
+  labs(fill = "Size Class") +
+  ylab("% Composition")
+
+p4 <- ggplot(data = invert_mytilus, mapping = aes(x = Year, y = percent)) +
+  geom_line() +
+  facet_wrap("Size_class") + 
+  facet_wrap(~ factor(Size_class, levels = c("0-5", "6-10", "11-20", "21-30", ">30"))) +
+  theme_bw() +
+  ylab("% Composition")
+
+#Sum
+
+caption1 <- "Figure 1. Percent composition of total individuals sampled in each species belonging to each size class 1985-2017, with size classes represented separately. A) Nucella lapillus B) Modiolus modiolus C) Semibalanus balanoides D) Mytilus edulis"
+caption1wrap <- str_wrap(caption1)
+
+(p1 | p2) / (p3 | p4) +
+  plot_annotation(tag_levels="A", caption = caption1wrap,
+    theme = theme(plot.caption = element_text(hjust = .5)))
+
+caption2 <- "Figure 2. Percent composition of total individuals sampled in each species belonging to each size class 1985-2017, with size classes represented together. A) Nucella lapillus B) Modiolus modiolus C) Semibalanus balanoides D) Mytilus edulis"
+caption2wrap <- str_wrap(caption2)
+
+(g1 | g2) / (g3 | g4) +
+  plot_annotation(tag_levels="A", caption = caption2wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+#### Seaweed
+
+```{r}
+#Fucus
+seaweed$Fucus_maxlength <- as.numeric(seaweed$Fucus_maxlength)
+
+seaweed$Fucus_maxlength[seaweed$Fucus_maxlength == 0] <- NA
+
+seaweed_fucus <- seaweed %>%
+  drop_na(Fucus_maxlength, Year) %>%
+  filter(Year == 1985:2017) %>%
+  group_by(Year) %>%
+  summarise(maxlength = mean(Fucus_maxlength))
+
+s1 <- ggplot(data = seaweed_fucus, mapping = aes(x = Year, y = maxlength)) +
+  geom_line() +
+  ylab("Average Maximum Length (cm)")
+
+#Asco
+seaweed$Asco_maxlength <- as.numeric(seaweed$Asco_maxlength)
+
+seaweed$Asco_maxlength[seaweed$Asco_maxlength == 0] <- NA
+
+seaweed_asco <- seaweed %>%
+  drop_na(Asco_maxlength, Year) %>%
+  filter(Year == 1985:2017) %>%
+  group_by(Year) %>%
+  summarise(maxlength = mean(Asco_maxlength))
+
+s2 <- ggplot(data = seaweed_asco, mapping = aes(x = Year, y = maxlength)) +
+  geom_line() +
+  ylab("Average Maximum Length (cm)")
+
+#Combined plots
+caption3 <- "Figure 3. The average length (cm) of A) the longest Fucus spp. specimens and B) the longest Ascophylum nodosum specimens found at each site surveyed per year, 1985-2017."
+caption3wrap <- str_wrap(caption3)
+
+(s1 | s2) +
+  plot_annotation(tag_levels="A", caption = caption3wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+#### Temperature
+
+```{r}
+caption4 <- "Figure 4. The average annual air temperature (C) taken at the Isles of Shoals from NOAA buoy IOSN3, 1985-2017."
+caption4wrap <- str_wrap(caption4)
+
+ggplot(data = temp, mapping = aes(x= Year, y = Average.Temp, fill = Average.Temp)) +
+  geom_col() +
+  xlab("Year") +
+  ylab("Average Temperature (C)") +
+  theme_bw() +
+  labs(caption = caption4wrap) +
+   theme(plot.caption = element_text(hjust = 0.5))
+```
+
+#### Sea Level Rise
+
+```{r}
+sea_level_portland <- sea_level %>%
+  filter(StationLabel == "Portland", x_Year > 1984, x_Year < 2018)
+
+caption5 <- "Figure 5. Average annual sea level change (ft) measured in Portland, Maine, using the average from the year 2000 as a baseline."
+caption5wrap <- str_wrap(caption5)
+
+ggplot(data = sea_level_portland, mapping = aes(x = x_Year, y =y_Rel200SLR_MSL_FT, fill = y_Rel200SLR_MSL_FT > 0)) +
+  geom_col() +
+  xlab("Year") +
+  ylab("Sea Level Rise Relative to 2000 (ft)") + 
+  theme_bw() +
+  theme(legend.position = "none") +
+  labs(caption = caption5wrap) +
+  theme(plot.caption = element_text(hjust = 0.5))
+```
+
+#### Seaweed and Temperature
+
+```{r}
+#Asco
+asco_temp <- seaweed_asco %>%
+  left_join(temp, join_by("Year" == "Year"))
+
+st1 <- ggplot(data = asco_temp, mapping = aes(x = Average.Temp, y = maxlength)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("Maximum Length (cm)") +
+  theme_bw() 
+
+#Fucus
+fucus_temp <- seaweed_fucus %>%
+  left_join(temp, join_by("Year" == "Year"))
+
+st2 <- ggplot(data = fucus_temp, mapping = aes(x = Average.Temp, y = maxlength)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("Maximum Length (cm)") +
+  theme_bw() 
+
+#Combined plots
+
+caption6 <- "Figure 6. The average length (cm) of the longest A) Ascophylum nodosum and B) Fucus spp. specimens found at each site surveyed per year compared to the average annual air temperature (C), 1985-2016."
+caption6wrap <- str_wrap(caption6)
+
+(st1 | st2) +
+  plot_annotation(tag_levels="A", caption = caption6wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+#### Seaweed and Sea Level Rise
+
+```{r}
+#Asco
+asco_slr <- sea_level_portland %>%
+  left_join(seaweed_asco, join_by("x_Year" == "Year"))
+
+sr1 <- ggplot(data = asco_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = maxlength)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise Relative to 2000 (ft)") +
+  ylab("Maximum Length (cm)") +
+  theme_bw() 
+
+#Fucus
+fucus_slr <- sea_level_portland %>%
+  left_join(seaweed_fucus, join_by("x_Year" == "Year"))
+
+sr2 <- ggplot(data = fucus_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = maxlength)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise Relative to 2000 (ft)") +
+  ylab("Maximum Length (cm)") +
+  theme_bw() 
+
+#Combined plots
+caption7 <- "Figure 7. The average length (cm) of the longest A) Ascophylum nodosum and B) Fucus spp. specimens found at each site surveyed per year compared to the average annual sea level change (ft), 1985-2016."
+caption7wrap <- str_wrap(caption7)
+
+(sr1 | sr2) +
+  plot_annotation(tag_levels="A", caption = caption7wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+#### Invertebrates and Temperature
+
+```{r}
+#Nucella
+
+nucella_small <- invert_nucella %>%
+  filter(Size_class == "0-10")
+
+nucella_small_temp <- temp %>%
+  left_join(nucella_small, join_by("Year" == "Year"))
+
+it1 <- ggplot(data = nucella_small_temp, mapping = aes(x = Average.Temp, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Modiolus
+
+modiolus_small <- invert_modiolus %>%
+  filter(Size_class == "0-5")
+
+modiolus_small_temp <- temp %>%
+  left_join(modiolus_small, join_by("Year" == "Year"))
+
+it2 <- ggplot(data = modiolus_small_temp, mapping = aes(x = Average.Temp, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Semibalanus
+
+semibalanus_small <- invert_semibalanus %>%
+  filter(Size_class == "0-2")
+
+semibalanus_small_temp <- temp %>%
+  left_join(semibalanus_small, join_by("Year" == "Year"))
+
+it3 <- ggplot(data = semibalanus_small_temp, mapping = aes(x = Average.Temp, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Mytilus
+
+mytilus_small <- invert_mytilus %>%
+  filter(Size_class == "0-5")
+
+mytilus_small_temp <- temp %>%
+  left_join(mytilus_small, join_by("Year" == "Year"))
+
+it4 <- ggplot(data = mytilus_small_temp, mapping = aes(x = Average.Temp, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Average Annual Temperature (C)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Combined plots
+
+caption8 <- "Figure 8. Average annual air temperature compared to the percent of A) N. lapillus samples from the 0-10mm size class B) M. modiolus samples from the 0-5mm size class C) S. balanoides samples from the 0-2mm size class D) M. edulis samples from the 0-5mm size class."
+caption8wrap <- str_wrap(caption8)
+
+(it1 | it2) / (it3 | it4) +
+  plot_annotation(tag_levels="A", caption = caption8wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+#### Invertebrates and Sea Level Rise
+
+```{r}
+#Nucella
+
+nucella_small_slr <- sea_level_portland %>%
+  left_join(nucella_small, join_by("x_Year" == "Year"))
+
+ir1 <- ggplot(data = nucella_small_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise (ft)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Modiolus
+
+modiolus_small_slr <- sea_level_portland %>%
+  left_join(modiolus_small, join_by("x_Year" == "Year"))
+
+ir2 <- ggplot(data = modiolus_small_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise (ft)") +
+  ylab("% Size Class") +
+  theme_bw()
+
+#Semibalanus
+
+semibalanus_small_slr <- sea_level_portland %>%
+  left_join(semibalanus_small, join_by("x_Year" == "Year"))
+
+ir3 <- ggplot(data = semibalanus_small_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise (ft)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Mytilus
+
+mytilus_small_slr <- sea_level_portland %>%
+  left_join(mytilus_small, join_by("x_Year" == "Year"))
+
+ir4 <- ggplot(data = mytilus_small_slr, mapping = aes(x = y_Rel200SLR_MSL_FT, y = percent)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  xlab("Sea Level Rise (ft)") +
+  ylab("% Size Class") +
+  theme_bw() 
+
+#Combined plots
+
+caption9 <- "Figure 9. Average sea level change (ft) relative to the year 2000 compared to the percent of A) N. lapillus samples from the 0-10mm size class B) M. modiolus samples from the 0-5mm size class C) S. balanoides samples from the 0-2mm size class D) M. edulis samples from the 0-5mm size class."
+caption9wrap <- str_wrap(caption9)
+
+(ir1 | ir2) / (ir3 | ir4) +
+  plot_annotation(tag_levels="A", caption = caption9wrap, theme = theme(plot.caption = element_text(hjust = .5)))
+```
+
+```{r, include=FALSE}
+#Asco and Temp
+cor.test(asco_temp$Average.Temp, asco_temp$maxlength)
+model_asco_temp <- lm(maxlength ~ Average.Temp, data = asco_temp)
+summary(model_asco_temp)$r.squared
+
+#Fucus and Temp
+cor.test(fucus_temp$Average.Temp, fucus_temp$maxlength)
+model_fucus_temp <- lm(maxlength ~ Average.Temp, data = fucus_temp)
+summary(model_fucus_temp)$r.squared
+
+#Asco and SLR
+cor.test(asco_slr$y_Rel200SLR_MSL_FT, asco_slr$maxlength)
+model_asco_slr <- lm(maxlength ~ y_Rel200SLR_MSL_FT, data = asco_slr)
+summary(model_asco_slr)$r.squared
+
+#Fucus and SLR
+cor.test(fucus_slr$y_Rel200SLR_MSL_FT, fucus_slr$maxlength)
+model_fucus_slr <- lm(maxlength ~ y_Rel200SLR_MSL_FT, data = fucus_slr)
+summary(model_fucus_slr)$r.squared
+
+#Nucella and Temp
+cor.test(nucella_small_temp$Average.Temp, nucella_small_temp$percent)
+model_nucella_temp <- lm(percent ~ Average.Temp, data = nucella_small_temp)
+summary(model_nucella_temp)$r.squared
+
+#Modiolus and Temp
+cor.test(modiolus_small_temp$Average.Temp, modiolus_small_temp$percent)
+model_modiolus_temp <- lm(percent ~ Average.Temp, data = modiolus_small_temp)
+summary(model_modiolus_temp)$r.squared
+
+#Semibalanus and Temp
+cor.test(semibalanus_small_temp$Average.Temp, semibalanus_small_temp$percent)
+model_semibalanus_temp <- lm(percent ~ Average.Temp, data = semibalanus_small_temp)
+summary(model_semibalanus_temp)$r.squared
+
+#Mytilus and Temp
+cor.test(mytilus_small_temp$Average.Temp, mytilus_small_temp$percent)
+model_mytilus_temp <- lm(percent ~ Average.Temp, data = mytilus_small_temp)
+summary(model_mytilus_temp)$r.squared
+
+#Nucella and SLR
+cor.test(nucella_small_slr$y_Rel200SLR_MSL_FT, nucella_small_slr$percent)
+model_nucella_slr <- lm(percent ~ y_Rel200SLR_MSL_FT, data = nucella_small_slr)
+summary(model_nucella_slr)$r.squared
+
+#Modiolus and SLR
+cor.test(modiolus_small_slr$y_Rel200SLR_MSL_FT, modiolus_small_slr$percent)
+model_modiolus_slr <- lm(percent ~ y_Rel200SLR_MSL_FT, data = modiolus_small_slr)
+summary(model_modiolus_slr)$r.squared
+
+#Semibalanus and SLR
+cor.test(semibalanus_small_slr$y_Rel200SLR_MSL_FT, semibalanus_small_slr$percent)
+model_semibalanus_slr <- lm(percent ~ y_Rel200SLR_MSL_FT, data = semibalanus_small_slr)
+summary(model_semibalanus_slr)$r.squared
+
+#Mytilus and SLR
+cor.test(mytilus_small_slr$y_Rel200SLR_MSL_FT, mytilus_small_slr$percent)
+model_mytilus_slr <- lm(percent ~ y_Rel200SLR_MSL_FT, data = mytilus_small_slr)
+summary(model_mytilus_slr)$r.squared
+```
+
+### Citations
+
+```{r}
+#Citations
+#citation()
+#citation(package = "tidyverse")
+#citation(package = "patchwork")
+#citation(package = "stringr")
+```
